@@ -1,0 +1,26 @@
+{
+  "search": "grid",
+  "selection_metric": "NDCG@10 (validation, setting A: full evaluation set)",
+  "seed": 42,
+  "description": "k-core filtering of the train split to reduce sparsity. Every combination refits the W11 best configuration of E1-E6 on the filtered train.",
+  "grid": {
+    "min_user_interactions": [1, 3, 5],
+    "min_item_interactions": [1, 5, 10]
+  },
+  "n_combinations": 9,
+  "baseline": {
+    "min_user_interactions": 1,
+    "min_item_interactions": 1,
+    "note": "no filtering; equals the W11 results"
+  },
+  "settings": {
+    "A_full": "models fit on the filtered train; evaluated on the official 11,659 users and all 22,753 warm candidates (comparable with W11). Users or items removed by the filter fall back to each model's popularity rule.",
+    "B_filtered": "same fitted models; ranking restricted to warm candidates left in the filtered train, users restricted to filtered-train users with a positive train item and at least one relevant item left. Not comparable with W11 (smaller, easier set)."
+  },
+  "fixed": {
+    "count_rule": "all train interactions (every rating)",
+    "seen_rule": "items seen in the ORIGINAL train are always excluded",
+    "min_rating": 4,
+    "k": 10
+  }
+}

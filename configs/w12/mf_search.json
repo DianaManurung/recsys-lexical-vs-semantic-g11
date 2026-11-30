@@ -1,0 +1,45 @@
+{
+  "model": "matrix_factorization",
+  "experiment": "E2",
+  "search": "grid",
+  "selection_metric": "NDCG@10 (validation)",
+  "seed": 42,
+  "data_dir": "data/normalized",
+  "fixed": {
+    "min_rating": 4,
+    "item_bias_weight": 0.0,
+    "random_state": 42,
+    "min_user_interactions": 1,
+    "k": 10
+  },
+  "grid": {
+    "n_factors": [
+      16,
+      32,
+      64
+    ],
+    "regularization": [
+      0.01,
+      0.02
+    ],
+    "learning_rate": [
+      0.01,
+      0.02
+    ],
+    "n_epochs": [
+      20,
+      40
+    ],
+    "min_item_interactions": [
+      1,
+      10
+    ]
+  },
+  "n_combinations": 48,
+  "notes": [
+    "Normalized data (src/normalize_data.py): suffixed user IDs merged, same-title-and-store items merged, duplicate pairs merged (mean rating, latest timestamp). No rows dropped.",
+    "W11 best (n_factors 32, reg 0.02, lr 0.01, 20 epochs) sat on grid edges, so the grid extends past them.",
+    "min_item_interactions: k-core filter of the MF training data only (W12 sparsity search: denser data genuinely helps MF). Evaluation users, candidates and seen items are unchanged.",
+    "min_user_interactions stays 1: removing users only sends them to the popularity fallback, which is not an MF improvement."
+  ]
+}

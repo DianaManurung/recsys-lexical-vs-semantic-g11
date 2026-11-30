@@ -1,0 +1,11 @@
+model,alpha,NDCG@10,source
+Hybrid TF-IDF + Pop,0.0,0.009222040875545047,E1 Popularity
+Hybrid TF-IDF + Pop,0.5,0.011179081795480229,hybrid_tfidf_20261121-142703_1_s42
+Hybrid TF-IDF + Pop,0.25,0.009468130647659794,hybrid_tfidf_20261121-142528_0_s42
+Hybrid TF-IDF + Pop,0.75,0.008069901633028655,hybrid_tfidf_20261121-142834_2_s42
+Hybrid TF-IDF + Pop,1.0,0.00735290269657864,pure content model with the hybrid's fixed parameters
+Hybrid Embedding + Pop,0.0,0.009222040875545047,E1 Popularity
+Hybrid Embedding + Pop,0.5,0.010690086747940065,hybrid_embedding_20261121-143108_1_s42
+Hybrid Embedding + Pop,0.25,0.009298141331271189,hybrid_embedding_20261121-143004_0_s42
+Hybrid Embedding + Pop,0.75,0.008051192690614236,hybrid_embedding_20261121-143212_2_s42
+Hybrid Embedding + Pop,1.0,0.0052280588183426764,pure content model with the hybrid's fixed parameters

@@ -98,6 +98,13 @@ class MatrixFactorizationRecommender:
         self.candidate_items = sorted(
             item for item in cand_set if item in self.item_index
         )
+        # Vectorized lookup for recommend(): factor row and position of each
+        # candidate (same order as candidate_items).
+        self._cand_rows = np.fromiter(
+            (self.item_index[item] for item in self.candidate_items),
+            dtype=np.int64, count=len(self.candidate_items),
+        )
+        self._cand_pos = {item: p for p, item in enumerate(self.candidate_items)}
         return self
 
     def recommend(self, user_id, seen, k=10):
@@ -109,22 +116,25 @@ class MatrixFactorizationRecommender:
             return [item for item in self.ranked_items if item not in seen_items][:k]
 
         u = self.user_index[user_id]
-        candidates = [
-            item for item in self.candidate_items
-            if item not in seen_items and item in self.item_index
-        ]
-        if not candidates:
-            return []
-        item_ids = np.fromiter(
-            (self.item_index[item] for item in candidates), dtype=np.int32
-        )
+        rows = self._cand_rows
         # Item bias captures how often/popularly an item is rated and can
         # overwhelm the much smaller user-item interaction term on sparse data.
         # Keep it configurable; validation on this dataset found that removing
         # it improves both Recall@10 and catalog coverage substantially.
         scores = (
-            self.item_bias_weight * self.item_bias[item_ids]
-            + self.item_factors[item_ids] @ self.user_factors[u]
+            self.item_bias_weight * self.item_bias[rows]
+            + self.item_factors[rows] @ self.user_factors[u]
         )
+        # Seen items go last; a stable sort keeps the relative order of the
+        # unseen candidates, so the result equals ranking only the unseen ones.
+        n_seen = 0
+        for item in seen_items:
+            p = self._cand_pos.get(item)
+            if p is not None:
+                scores[p] = -np.inf
+                n_seen += 1
+        k = min(k, len(rows) - n_seen)
+        if k <= 0:
+            return []
         order = np.argsort(-scores, kind="stable")[:k]
-        return [candidates[idx] for idx in order]
+        return [self.candidate_items[idx] for idx in order]

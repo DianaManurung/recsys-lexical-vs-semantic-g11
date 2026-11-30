@@ -28,21 +28,26 @@ def _minmax(values):
 class ContentPopularityHybrid:
     """Wrap a fitted content model and blend its scores with popularity."""
 
-    def __init__(self, content_model, alpha=0.5, min_rating=4):
+    def __init__(self, content_model, alpha=0.5, min_rating=4, pop_window_months=None):
         if not 0.0 <= alpha <= 1.0:
             raise ValueError("alpha must be in [0, 1]")
         self.content = content_model
         self.alpha = alpha
         self.min_rating = min_rating
+        # W12: popularity from the last N months of train (None = all train).
+        self.pop_window_months = pop_window_months
         self.candidate_items = []
         self.cand_pos = {}
         self.pop_scores = None
 
     def fit(self, train):
         """Popularity counts over the content model's candidate order."""
+        from src.popularity import recent_window
+
         self.candidate_items = list(self.content.candidate_items)
         self.cand_pos = dict(self.content.cand_pos)
-        counts = train.loc[train["rating"] >= self.min_rating, "item_id"].value_counts()
+        recent = recent_window(train, self.pop_window_months)
+        counts = recent.loc[recent["rating"] >= self.min_rating, "item_id"].value_counts()
         self.pop_scores = np.array(
             [float(counts.get(item, 0)) for item in self.candidate_items]
         )
