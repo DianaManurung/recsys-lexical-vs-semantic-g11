@@ -11,6 +11,10 @@ Usage (from the repository root):
     python -m src.run_grid configs/tfidf_search.json --only 0 1
     python -m src.run_grid configs/tfidf_search.json --best
     python -m src.run_grid configs/tfidf_search.json          # full grid
+
+A search file may set ``data_dir`` (default ``data``; W12 uses
+``data/normalized``). Parameters ``min_user_interactions`` /
+``min_item_interactions`` k-core filter the train split before fitting.
 """
 
 import argparse
@@ -71,12 +75,17 @@ def git_state():
     return git("rev-parse", "--short", "HEAD"), bool(git("status", "--porcelain", "src", "configs"))
 
 
-def data_fingerprints():
-    """SHA-256 of the input CSV files (train, validation, candidates, items)."""
+def data_fingerprints(data_dir=ROOT / "data"):
+    """SHA-256 of the input CSV files (train, validation, candidates, items).
+    A file missing from ``data_dir`` (items.csv for data/normalized) is read
+    from data/."""
     out = {}
     for name in DATA_FILES:
         digest = hashlib.sha256()
-        with open(ROOT / "data" / name, "rb") as f:
+        path = Path(data_dir) / name
+        if not path.exists():
+            path = ROOT / "data" / name
+        with open(path, "rb") as f:
             for block in iter(lambda: f.read(1 << 20), b""):
                 digest.update(block)
         out[name] = digest.hexdigest()
@@ -106,6 +115,7 @@ def build_tfidf(params, train, cand_set):
         min_rating=params["min_rating"],
         max_features=params["max_features"],
         ngram_range=params["ngram_range"],
+        profile_half_life_days=params.get("profile_half_life_days"),
     ).fit(train, cand_set, item_text)
 
 
@@ -197,7 +207,8 @@ def build_embedding(params, train, cand_set):
 
     # Fit the semantic recommender.
     recommender = SemanticEmbeddingRecommender(
-        min_rating=params["min_rating"]
+        min_rating=params["min_rating"],
+        profile_half_life_days=params.get("profile_half_life_days"),
     )
 
     return recommender.fit(
@@ -239,9 +250,11 @@ def build_hybrid_tfidf(params, train, cand_set):
         "min_rating": params["min_rating"],
         "max_features": params.get("max_features"),
         "ngram_range": params.get("ngram_range", [1, 1]),
+        "profile_half_life_days": params.get("profile_half_life_days"),
     }, train, cand_set)
     return ContentPopularityHybrid(
-        content, alpha=params["alpha"], min_rating=params["min_rating"]
+        content, alpha=params["alpha"], min_rating=params["min_rating"],
+        pop_window_months=params.get("pop_window_months"),
     ).fit(train)
 
 
@@ -253,26 +266,55 @@ def build_hybrid_embedding(params, train, cand_set):
     from src.semantic_based import (DEFAULT_EMBEDDINGS_PATH, DEFAULT_ITEM_IDS_PATH,
                                     SemanticEmbeddingRecommender)
 
-    if not (DEFAULT_EMBEDDINGS_PATH.exists() and DEFAULT_ITEM_IDS_PATH.exists()):
+    emb_path, ids_path = DEFAULT_EMBEDDINGS_PATH, DEFAULT_ITEM_IDS_PATH
+    if params.get("model_name"):
+        # W12: use the E4 grid cache of the named encoder.
+        slug = params["model_name"].split("/")[-1]
+        cache = ROOT / "outputs" / "embeddings" / "grid" / f"{slug}_len{params['max_seq_length']}"
+        emb_path, ids_path = cache / "item_embeddings.npy", cache / "item_ids.npy"
+    if not (emb_path.exists() and ids_path.exists()):
         raise FileNotFoundError(
-            "Baseline embedding cache missing; run src/embedding_cache.py first")
-    content = SemanticEmbeddingRecommender(min_rating=params["min_rating"]).fit(
-        train, cand_set,
-        embeddings_path=DEFAULT_EMBEDDINGS_PATH,
-        item_ids_path=DEFAULT_ITEM_IDS_PATH,
-    )
+            f"Embedding cache missing ({emb_path.parent}); run the E4 grid or "
+            "src/embedding_cache.py first")
+    content = SemanticEmbeddingRecommender(
+        min_rating=params["min_rating"],
+        profile_half_life_days=params.get("profile_half_life_days"),
+    ).fit(train, cand_set, embeddings_path=emb_path, item_ids_path=ids_path)
     return ContentPopularityHybrid(
-        content, alpha=params["alpha"], min_rating=params["min_rating"]
+        content, alpha=params["alpha"], min_rating=params["min_rating"],
+        pop_window_months=params.get("pop_window_months"),
     ).fit(train)
 
 
+def build_popularity(params, train, cand_set):
+    """E1: popularity, optionally over the last ``pop_window_months`` months."""
+    from src.popularity import PopularityRecommender
+
+    return PopularityRecommender(
+        min_rating=params["min_rating"], window_months=params.get("pop_window_months"),
+    ).fit(train, cand_set)
+
+
 BUILDERS = {
+    "popularity": build_popularity,
     "tfidf_cbf": build_tfidf,
     "embedding_cbf": build_embedding,
     "matrix_factorization": build_mf,
     "hybrid_tfidf": build_hybrid_tfidf,
     "hybrid_embedding": build_hybrid_embedding,
 }
+
+
+def filter_train(train, params):
+    """W12: k-core filter of train when the search sets
+    ``min_user_interactions`` / ``min_item_interactions`` (default 1 = none).
+    Only the training data changes; ``seen`` and the evaluation set do not."""
+    ku = params.get("min_user_interactions", 1)
+    ki = params.get("min_item_interactions", 1)
+    if ku == 1 and ki == 1:
+        return train
+    from src.sparsity_filter import kcore_filter
+    return kcore_filter(train, ku, ki)[0]
 
 
 def read_log(path=LOG_PATH):
@@ -324,18 +366,19 @@ def run(search_path, only=None):
     combos = expand_grid(search["grid"])
     indices = range(len(combos)) if only is None else only
     rule = evaluable_users_rule()
-    train, _, cand_set, seen, relevant = build_protocol(str(ROOT / "data") + "/")
+    data_dir = ROOT / search.get("data_dir", "data")
+    train, _, cand_set, seen, relevant = build_protocol(str(data_dir) + "/")
     k = search["fixed"].get("k", 10)
     commit, dirty = git_state()
     search_file = Path(search_path).resolve().relative_to(ROOT).as_posix()
-    fingerprints = json.dumps(data_fingerprints(), sort_keys=True)
+    fingerprints = json.dumps(data_fingerprints(data_dir), sort_keys=True)
     env = json.dumps(environment(), sort_keys=True)
 
     rows = []
     for idx in indices:
         params = {**search["fixed"], **combos[idx]}
         t0 = time.perf_counter()
-        fitted = BUILDERS[model](params, train, cand_set)
+        fitted = BUILDERS[model](params, filter_train(train, params), cand_set)
         metrics = evaluate_model(fitted, relevant, seen, k=k)
         now = datetime.now(timezone.utc)
         row = {

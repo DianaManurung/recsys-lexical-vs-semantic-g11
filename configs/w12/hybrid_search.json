@@ -1,0 +1,50 @@
+{
+  "model": "hybrid_tfidf",
+  "experiment": "E5",
+  "search": "grid",
+  "selection_metric": "NDCG@10 (validation)",
+  "seed": 42,
+  "data_dir": "data/normalized",
+  "fixed": {
+    "min_rating": 4,
+    "k": 10,
+    "text_field": "content_text_basic",
+    "stop_words": "english",
+    "max_df": 0.8,
+    "sublinear_tf": true,
+    "max_features": null,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 5,
+    "score_normalization": "min-max per user over unseen warm candidates (content and popularity separately)",
+    "score_definition": "alpha * tfidf_content_score + (1 - alpha) * popularity_score",
+    "no_profile_rule": "content score is zero; popularity score remains active"
+  },
+  "grid": {
+    "alpha": [
+      0.25,
+      0.4,
+      0.5,
+      0.6,
+      0.75
+    ],
+    "pop_window_months": [
+      null,
+      12,
+      6
+    ],
+    "profile_half_life_days": [
+      null,
+      90
+    ]
+  },
+  "n_combinations": 30,
+  "notes": [
+    "Normalized data (src/normalize_data.py): suffixed user IDs merged, same-title-and-store items merged, duplicate pairs merged (mean rating, latest timestamp). No rows dropped.",
+    "TF-IDF settings now follow the W11 E3 best (ngram (1,2), min_df 5) instead of the CP3 baseline.",
+    "pop_window_months: popularity counted over the last N months of train; null = whole train (W11). Items with no positive interaction in the window follow in whole-train order.",
+    "profile_half_life_days: recency-weighted user profile, weight = 0.5 ** (age_days / half_life) from the last train timestamp; null = plain mean (W11)."
+  ]
+}

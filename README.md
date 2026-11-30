@@ -183,3 +183,51 @@ Analisis E7 membagi pengguna berdasarkan jumlah interaksi pada data train:
 - Tinggi: >= 9 interaksi.
 
 Hasil evaluasi dan log eksperimen tersimpan pada folder `outputs/metrics/` dan `outputs/logs/`.
+
+## Grid W12: data ternormalisasi, grid diperluas, hyperparameter recency
+
+Konfigurasi ada di [`configs/w12/`](configs/w12/) dan dijalankan dengan runner yang sama:
+
+```bash
+python -m src.normalize_data                          # sekali: menulis data/normalized/
+python -m src.run_grid configs/w12/tfidf_search.json  # dst. untuk setiap file
+```
+
+- **Data**: semua grid W12 memakai `data/normalized/` ([`src/normalize_data.py`](src/normalize_data.py)): user ID bersufiks (`..._2`) digabung ke ID dasarnya, item dengan judul + toko identik digabung ke satu item kanonik, dan pasangan user–item yang menjadi ganda digabung (rating rata-rata, timestamp terbaru). Tidak ada baris yang dibuang.
+- **Hyperparameter baru** (nilai default = perilaku W11):
+  - `pop_window_months` (E1, E5, E6): popularitas dihitung dari N bulan terakhir train.
+  - `profile_half_life_days` (E3–E6): profil pengguna berbobot waktu, bobot = 0,5^(umur/half-life).
+  - `min_item_interactions` (E2): k-core filter data latih MF saja; user, kandidat, dan item yang sudah dilihat pada evaluasi tidak berubah.
+- **Grid diperluas** pada nilai terbaik W11 yang berada di ujung grid (MF: `n_factors`, `n_epochs`, `learning_rate`, `regularization`; TF-IDF: `min_df`), dan `alpha` hybrid diperhalus.
+
+| File | Eksperimen | Kombinasi |
+|---|---|---:|
+| `popularity_search.json` | E1 | 7 |
+| `mf_search.json` | E2 | 48 |
+| `tfidf_search.json` | E3 | 30 |
+| `embedding_search.json` | E4 | 10 |
+| `hybrid_search.json` | E5 | 30 |
+| `hybrid_embedding_search.json` | E6 | 30 |
+
+## Pengurangan sparsity (k-core filtering)
+
+Data train sangat sparse (density ±0,035%; median 6 interaksi per user dan 8 per item). Sparsity dikurangi dengan k-core filtering iteratif pada data train ([`src/sparsity_filter.py`](src/sparsity_filter.py)) menggunakan dua hyperparameter:
+
+- `min_user_interactions` (ku): user dipertahankan jika memiliki minimal ku interaksi train.
+- `min_item_interactions` (ki): item dipertahankan jika memiliki minimal ki interaksi train.
+
+Grid nilai ada di [`configs/sparsity_search.json`](configs/sparsity_search.json); ku = ki = 1 berarti tanpa filter (sama dengan hasil W11). Untuk setiap kombinasi, konfigurasi terbaik W11 dari E1–E6 dilatih ulang pada train terfilter dan dievaluasi dengan dua setting:
+
+- **A (set penuh)**: 11.659 evaluable users resmi dan seluruh 22.753 kandidat warm. Hasilnya sebanding dengan W11 dan dipakai untuk memilih filter terbaik.
+- **B (set terfilter)**: hanya user dan kandidat yang tersisa setelah filter. Metrik biasanya lebih tinggi karena set evaluasi lebih kecil dan lebih mudah, sehingga tidak sebanding langsung dengan W11.
+
+Item yang pernah dilihat user pada train asli selalu dikeluarkan dari rekomendasi. Data test tidak dibaca.
+
+```bash
+python -m src.sparsity_filter 5 5                     # statistik sparsity untuk ku=5, ki=5
+python -m src.sparsity_search                         # seluruh grid (dapat dilanjutkan jika terhenti)
+python -m src.sparsity_search --only 0 4 --models E1 E3
+python -m src.sparsity_search --report                # tabel terbaik, uji bootstrap, figur
+```
+
+Keluaran: `outputs/metrics/sparsity_search.csv`, `outputs/metrics/sparsity_best.csv`, `outputs/metrics/sparsity_per_user/`, `outputs/logs/sparsity_search_run.json`, dan `outputs/figures/sparsity_ndcg_heatmap_{A,B}.{png,pdf}`.
