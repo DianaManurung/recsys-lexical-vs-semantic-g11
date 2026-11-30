@@ -1,0 +1,203 @@
+{
+  "created_utc": "2026-11-21T17:08:10Z",
+  "script": "src/w11_results.py",
+  "commit": "535277d",
+  "dirty": true,
+  "seed": 42,
+  "ks": [
+    10,
+    20,
+    50
+  ],
+  "evaluable_users_rule": "official",
+  "n_users": 11659,
+  "selection_rule": "configs/reproducibility.json (highest NDCG@10, then Recall@10, then lower combo index)",
+  "best_runs": {
+    "Popularity": {
+      "experiment": "E1",
+      "run_id": null,
+      "combo_index": null,
+      "params": {
+        "min_rating": 4
+      },
+      "build_seconds": 0.1,
+      "eval_seconds": 1.1,
+      "unique_items_top10": 18
+    },
+    "MF": {
+      "experiment": "E2",
+      "run_id": "matrix_factorization_20261121-144510_3_s42",
+      "combo_index": 3,
+      "params": {
+        "item_bias_weight": 0.0,
+        "k": 10,
+        "learning_rate": 0.01,
+        "min_rating": 4,
+        "n_epochs": 20,
+        "n_factors": 32,
+        "random_state": 42,
+        "regularization": 0.02
+      },
+      "build_seconds": 261.6,
+      "eval_seconds": 306.6,
+      "unique_items_top10": 432
+    },
+    "TF-IDF CBF": {
+      "experiment": "E3",
+      "run_id": "tfidf_cbf_20261121-142335_11_s42",
+      "combo_index": 11,
+      "params": {
+        "k": 10,
+        "max_df": 0.8,
+        "max_features": null,
+        "min_df": 5,
+        "min_rating": 4,
+        "ngram_range": [
+          1,
+          2
+        ],
+        "stop_words": "english",
+        "sublinear_tf": true,
+        "text_field": "content_text_basic"
+      },
+      "build_seconds": 19.5,
+      "eval_seconds": 72.9,
+      "unique_items_top10": 16928
+    },
+    "Embedding CBF": {
+      "experiment": "E4",
+      "run_id": "embedding_cbf_20261121-142647_0_s42",
+      "combo_index": 0,
+      "params": {
+        "batch_size": 8,
+        "device": "cpu",
+        "k": 10,
+        "max_seq_length": 256,
+        "min_rating": 4,
+        "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+        "normalize": true,
+        "text_field": "content_text_basic"
+      },
+      "build_seconds": 26.1,
+      "eval_seconds": 53.1,
+      "unique_items_top10": 14154
+    },
+    "Hybrid TF-IDF + Pop": {
+      "experiment": "E5",
+      "run_id": "hybrid_tfidf_20261121-142703_1_s42",
+      "combo_index": 1,
+      "params": {
+        "alpha": 0.5,
+        "k": 10,
+        "max_df": 0.8,
+        "min_df": 2,
+        "min_rating": 4,
+        "no_profile_rule": "content score is zero; popularity score remains active",
+        "score_definition": "alpha * tfidf_content_score + (1 - alpha) * popularity_score",
+        "score_normalization": "min-max per user over unseen warm candidates (content and popularity separately)",
+        "stop_words": "english",
+        "sublinear_tf": true,
+        "text_field": "content_text_basic"
+      },
+      "build_seconds": 10.0,
+      "eval_seconds": 84.3,
+      "unique_items_top10": 13319
+    },
+    "Hybrid Embedding + Pop": {
+      "experiment": "E6",
+      "run_id": "hybrid_embedding_20261121-143108_1_s42",
+      "combo_index": 1,
+      "params": {
+        "alpha": 0.5,
+        "embedding_config": "configs/embedding_search.json baseline (outputs/configs/semantic_cbf.json model and cache)",
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "k": 10,
+        "min_rating": 4,
+        "no_profile_rule": "content score is zero; popularity score remains active",
+        "score_definition": "alpha * semantic_embedding_score + (1 - alpha) * popularity_score",
+        "score_normalization": "min-max per user over unseen warm candidates (content and popularity separately)"
+      },
+      "build_seconds": 3.2,
+      "eval_seconds": 91.1,
+      "unique_items_top10": 5710
+    }
+  },
+  "log_vs_recomputed_NDCG@10": {
+    "MF": {
+      "logged_NDCG@10": 0.003557088949527767,
+      "recomputed_NDCG@10": 0.003557088949527767,
+      "abs_diff": 0.0
+    },
+    "TF-IDF CBF": {
+      "logged_NDCG@10": 0.0075201460232481076,
+      "recomputed_NDCG@10": 0.0075201460232481076,
+      "abs_diff": 0.0
+    },
+    "Embedding CBF": {
+      "logged_NDCG@10": 0.0052280588183426764,
+      "recomputed_NDCG@10": 0.005227658186778434,
+      "abs_diff": 4.0063156424210294e-07
+    },
+    "Hybrid TF-IDF + Pop": {
+      "logged_NDCG@10": 0.011179081795480229,
+      "recomputed_NDCG@10": 0.011179081795480229,
+      "abs_diff": 0.0
+    },
+    "Hybrid Embedding + Pop": {
+      "logged_NDCG@10": 0.010690086747940065,
+      "recomputed_NDCG@10": 0.010690086747940065,
+      "abs_diff": 0.0
+    }
+  },
+  "leakage_top10": {
+    "Popularity": {
+      "wrong_length": 0,
+      "duplicate_items": 0,
+      "seen_items": 0,
+      "non_candidate_items": 0
+    },
+    "MF": {
+      "wrong_length": 0,
+      "duplicate_items": 0,
+      "seen_items": 0,
+      "non_candidate_items": 0
+    },
+    "TF-IDF CBF": {
+      "wrong_length": 0,
+      "duplicate_items": 0,
+      "seen_items": 0,
+      "non_candidate_items": 0
+    },
+    "Embedding CBF": {
+      "wrong_length": 0,
+      "duplicate_items": 0,
+      "seen_items": 0,
+      "non_candidate_items": 0
+    },
+    "Hybrid TF-IDF + Pop": {
+      "wrong_length": 0,
+      "duplicate_items": 0,
+      "seen_items": 0,
+      "non_candidate_items": 0
+    },
+    "Hybrid Embedding + Pop": {
+      "wrong_length": 0,
+      "duplicate_items": 0,
+      "seen_items": 0,
+      "non_candidate_items": 0
+    }
+  },
+  "test_split_used": false,
+  "environment": {
+    "python": "3.11.4",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "numpy": "1.24.3",
+    "pandas": "1.5.3",
+    "scipy": "1.10.1",
+    "scikit-learn": "1.3.0",
+    "sentence-transformers": "6.2.0",
+    "torch": "2.15.0+cpu",
+    "matplotlib": "3.10.0"
+  },
+  "seconds_total": 1052.1
+}

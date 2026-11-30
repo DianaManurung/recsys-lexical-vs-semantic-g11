@@ -1,0 +1,349 @@
+{
+  "method": "paired bootstrap over users, 1000 resamples, seed 42; diff = b - a",
+  "overall": [
+    {
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "ndcg@10",
+      "mean_a": 0.00752014602324811,
+      "mean_b": 0.005227658186778434,
+      "diff": -0.002292487836469676,
+      "rel_diff_pct": -30.48461864148087,
+      "ci95": [
+        -0.0034019917443483265,
+        -0.001259853699777023
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "recall@10",
+      "mean_a": 0.01232504528782773,
+      "mean_b": 0.008685965113718478,
+      "diff": -0.0036390801741092525,
+      "rel_diff_pct": -29.525896977459585,
+      "ci95": [
+        -0.005319884990667266,
+        -0.0018491602597260697
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Hybrid TF-IDF + Pop",
+      "b": "Hybrid Embedding + Pop",
+      "metric": "ndcg@10",
+      "mean_a": 0.011179081795480226,
+      "mean_b": 0.010690086747940076,
+      "diff": -0.0004889950475401499,
+      "rel_diff_pct": -4.374196883842944,
+      "ci95": [
+        -0.0014686878558503257,
+        0.00046192609466230277
+      ],
+      "significant": false,
+      "p_two_sided": 0.288
+    },
+    {
+      "a": "Hybrid TF-IDF + Pop",
+      "b": "Hybrid Embedding + Pop",
+      "metric": "recall@10",
+      "mean_a": 0.018536758666857205,
+      "mean_b": 0.01723354737786114,
+      "diff": -0.0013032112889960654,
+      "rel_diff_pct": -7.03041622549762,
+      "ci95": [
+        -0.003119967574244848,
+        0.0008092189855193105
+      ],
+      "significant": false,
+      "p_two_sided": 0.244
+    },
+    {
+      "a": "Popularity",
+      "b": "Hybrid TF-IDF + Pop",
+      "metric": "ndcg@10",
+      "mean_a": 0.009222040875545052,
+      "mean_b": 0.011179081795480226,
+      "diff": 0.001957040919935173,
+      "rel_diff_pct": 21.221342936408373,
+      "ci95": [
+        0.0009031251159558558,
+        0.0028977007503949398
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Popularity",
+      "b": "Hybrid TF-IDF + Pop",
+      "metric": "recall@10",
+      "mean_a": 0.013498503732927799,
+      "mean_b": 0.018536758666857205,
+      "diff": 0.005038254933929411,
+      "rel_diff_pct": 37.32454376879758,
+      "ci95": [
+        0.002896526253909779,
+        0.006935223987418879
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "TF-IDF CBF",
+      "b": "Hybrid TF-IDF + Pop",
+      "metric": "ndcg@10",
+      "mean_a": 0.00752014602324811,
+      "mean_b": 0.011179081795480226,
+      "diff": 0.003658935772232115,
+      "rel_diff_pct": 48.6551160166401,
+      "ci95": [
+        0.0024440396613467073,
+        0.004912432319053163
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "TF-IDF CBF",
+      "b": "Hybrid TF-IDF + Pop",
+      "metric": "recall@10",
+      "mean_a": 0.01232504528782773,
+      "mean_b": 0.018536758666857205,
+      "diff": 0.006211713379029478,
+      "rel_diff_pct": 50.399112002973276,
+      "ci95": [
+        0.004381551092111679,
+        0.00793457253824542
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Popularity",
+      "b": "Hybrid Embedding + Pop",
+      "metric": "ndcg@10",
+      "mean_a": 0.009222040875545052,
+      "mean_b": 0.010690086747940076,
+      "diff": 0.0014680458723950233,
+      "rel_diff_pct": 15.918882731131433,
+      "ci95": [
+        0.000845139994637257,
+        0.002081250476775285
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Popularity",
+      "b": "Hybrid Embedding + Pop",
+      "metric": "recall@10",
+      "mean_a": 0.013498503732927799,
+      "mean_b": 0.01723354737786114,
+      "diff": 0.0037350436449333463,
+      "rel_diff_pct": 27.67005676208546,
+      "ci95": [
+        0.0024109862349741247,
+        0.004961105760239098
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Embedding CBF",
+      "b": "Hybrid Embedding + Pop",
+      "metric": "ndcg@10",
+      "mean_a": 0.005227658186778434,
+      "mean_b": 0.010690086747940076,
+      "diff": 0.005462428561161641,
+      "rel_diff_pct": 104.49092817462659,
+      "ci95": [
+        0.004196562617758165,
+        0.006858623759730993
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Embedding CBF",
+      "b": "Hybrid Embedding + Pop",
+      "metric": "recall@10",
+      "mean_a": 0.008685965113718478,
+      "mean_b": 0.01723354737786114,
+      "diff": 0.008547582264142664,
+      "rel_diff_pct": 98.40682241104959,
+      "ci95": [
+        0.0065549851903759036,
+        0.010589155715816376
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "Popularity",
+      "b": "TF-IDF CBF",
+      "metric": "ndcg@10",
+      "mean_a": 0.009222040875545052,
+      "mean_b": 0.00752014602324811,
+      "diff": -0.0017018948522969414,
+      "rel_diff_pct": -18.454644424858436,
+      "ci95": [
+        -0.0033145526955021556,
+        -0.00017055494550022326
+      ],
+      "significant": true,
+      "p_two_sided": 0.03
+    },
+    {
+      "a": "Popularity",
+      "b": "TF-IDF CBF",
+      "metric": "recall@10",
+      "mean_a": 0.013498503732927799,
+      "mean_b": 0.01232504528782773,
+      "diff": -0.001173458445100066,
+      "rel_diff_pct": -8.693248291198161,
+      "ci95": [
+        -0.003627908266227977,
+        0.0013779787362492107
+      ],
+      "significant": false,
+      "p_two_sided": 0.356
+    },
+    {
+      "a": "MF",
+      "b": "Popularity",
+      "metric": "ndcg@10",
+      "mean_a": 0.0035570889495277662,
+      "mean_b": 0.009222040875545052,
+      "diff": 0.005664951926017286,
+      "rel_diff_pct": 159.2580901517618,
+      "ci95": [
+        0.004477086010022295,
+        0.006862015788800673
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "a": "MF",
+      "b": "Popularity",
+      "metric": "recall@10",
+      "mean_a": 0.005961309398246195,
+      "mean_b": 0.013498503732927799,
+      "diff": 0.0075371943346816,
+      "rel_diff_pct": 126.43521466775448,
+      "ci95": [
+        0.00563647563199126,
+        0.009454163863115133
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    }
+  ],
+  "rq2_by_group": [
+    {
+      "group": "rendah",
+      "n_users": 6105,
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "ndcg@10",
+      "mean_a": 0.007560649332975494,
+      "mean_b": 0.006641095157214806,
+      "diff": -0.0009195541757606884,
+      "rel_diff_pct": -12.162370389935777,
+      "ci95": [
+        -0.0023282865944758255,
+        0.0004127371089733326
+      ],
+      "significant": false,
+      "p_two_sided": 0.192
+    },
+    {
+      "group": "rendah",
+      "n_users": 6105,
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "recall@10",
+      "mean_a": 0.012657313539666482,
+      "mean_b": 0.010743371331606624,
+      "diff": -0.0019139422080598554,
+      "rel_diff_pct": -15.121235656063929,
+      "ci95": [
+        -0.004201981201981202,
+        0.0003547050679403619
+      ],
+      "significant": false,
+      "p_two_sided": 0.094
+    },
+    {
+      "group": "sedang",
+      "n_users": 2364,
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "ndcg@10",
+      "mean_a": 0.009186808861115609,
+      "mean_b": 0.0038997939322283014,
+      "diff": -0.005287014928887308,
+      "rel_diff_pct": -57.5500699842064,
+      "ci95": [
+        -0.008427995810326,
+        -0.002622377696437245
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    },
+    {
+      "group": "sedang",
+      "n_users": 2364,
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "recall@10",
+      "mean_a": 0.013448083689200441,
+      "mean_b": 0.007585005237289501,
+      "diff": -0.005863078451910939,
+      "rel_diff_pct": -43.59787303093092,
+      "ci95": [
+        -0.010328497233636826,
+        -0.0015534690328472057
+      ],
+      "significant": true,
+      "p_two_sided": 0.004
+    },
+    {
+      "group": "tinggi",
+      "n_users": 3190,
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "ndcg@10",
+      "mean_a": 0.00620752418794891,
+      "mean_b": 0.0035066670874814034,
+      "diff": -0.0027008571004675077,
+      "rel_diff_pct": -43.50940920553907,
+      "ci95": [
+        -0.00475643549245998,
+        -0.0006341029871741974
+      ],
+      "significant": true,
+      "p_two_sided": 0.012
+    },
+    {
+      "group": "tinggi",
+      "n_users": 3190,
+      "a": "TF-IDF CBF",
+      "b": "Embedding CBF",
+      "metric": "recall@10",
+      "mean_a": 0.010856907213119058,
+      "mean_b": 0.005564399028348871,
+      "diff": -0.0052925081847701875,
+      "rel_diff_pct": -48.747843938234354,
+      "ci95": [
+        -0.008704768273166638,
+        -0.0018471632207917486
+      ],
+      "significant": true,
+      "p_two_sided": 0.0
+    }
+  ]
+}
