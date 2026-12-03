@@ -1,9 +1,9 @@
-Sanity check Top-N | 2026-10-20 | seed=42 | users=200 | K=10
+Sanity check Top-N | 2026-12-03 | seed=42 | users=200 | K=10
 evaluable users (validation, warm): 11850
 
                Model User bermasalah  Recall@10 kasar
           Popularity           0/200           0.0108
-          MF (Chris)           0/200           0.0000
+          MF (Chris)           0/200           0.0055
 TF-IDF CBF (Tiffani)           0/200           0.0133
 
 [Popularity] contoh user AHKXVSFVRVTI3DMAWLTANLZB5H4A:
@@ -19,25 +19,25 @@ TF-IDF CBF (Tiffani)           0/200           0.0133
    10. B0BPLFP5P6 | D'Addario Accessories Guitar Tuner - Micro Headstock Tuner - Tuner for
 
 [MF (Chris)] contoh user AHKXVSFVRVTI3DMAWLTANLZB5H4A:
-   1. B003JCF5Y2 | GLS Audio 25ft Colored Blue Mic Cable Patch Cords - XLR Male to XLR Fe
-   2. B09LTZ1QXP | HERCULES GS414B + Acoustic Guitar Stand Plus
-   3. B074P6W2G1 | String Swing Guitar Holder Low-Profile Wide-Body for Horizontal Flat W
-   4. B000068O44 | Hosa GMD-108 5-Pin DIN to 5-Pin DIN MIDI Coupler
-   5. B00008XETI | Shure Stylus for N44-7 Cartridge, Single
-   6. B06VX78R9Z | Gibson Metal Jack Plates, Nickel
-   7. B00IPHITHG | JIM DUNLOP SLS1404G Straplok® Flush Mount Strap Retainer System, Gold
-   8. B08129P2XY | MOTU M4 4x4 USB-C Audio Interface
-   9. B0009FJ1NS | DR Strings Hi-Beam - Stainless Steel Round Core 45-105
-   10. B00FM0MSDK | Nickel Schaller Guitar Strap Locks (Genuine German Made)
+   1. B0B6P55RBN | GoDpsMusic Music Stand (CC-MSTAND) (Carry bag included)
+   2. B09RTZ26KV | JIM DUNLOP Max-Grip® Nylon Jazz III, Carbon Fiber, 24/Bag
+   3. B0BT9R8MMV | M-Audio SP-2 - Universal Sustain Pedal with Piano Style Action For MID
+   4. B07CYRYQ8G | Behringer U-PHORIA UMC1820
+   5. B002HJ9PTO | Audio-Technica ATR3350 Omnidirectional Condenser Lavalier Microphone (
+   6. B09JYHK3KF | Donner Multi Effects Guitar Pedal Alpha Cruncher 3 Type Effects Delay
+   7. B074KPCGYL | Xvive U2 Guitar Wireless System Rechargeable 2.4GHz Digital Guitar Wir
+   8. B07NDJZW9Y | Clayton Picks Exotic DWS/3 Guitar Picks
+   9. B00WHLLDWO | Donner DP-1 Guitar Power Supply 10 Isolated DC Output for 9V/12V/18V E
+   10. B08JMQR2JK | On Stage XCG4 Velveteen Padded Tubular Guitar Stand - (3 Pack)
 
 [TF-IDF CBF (Tiffani)] contoh user AHKXVSFVRVTI3DMAWLTANLZB5H4A:
    1. B073Z9NF3Y | Auphonix Pro Microphone Shock Mount - Mic Holder Compatible w/Blue Yet
    2. B09C5PQ93Y | InnoGear Mic Stand for Blue Yeti, Heavy Duty Microphone Stand with Mic
    3. B09BF1XQWJ | InnoGear Microphone Stand for Blue Yeti Adjustable Suspension Boom Sci
-   4. B09BQKGV5J | InnoGear Adjustable Mic Stand for Blue Snowball and Blue Snowball iCE 
+   4. B09BQKGV5J | InnoGear Adjustable Mic Stand for Blue Snowball and Blue Snowball iCE
    5. B08L99R6M6 | ZHMM Microphone Stand Adjustable Suspension Boom Scissor Arm Stand wit
    6. B08R3QP67Q | Microphone Stand, EPTISON Mic Boom Arm with Adjustable Suspension Scis
    7. B015NJ10AQ | Microphone Boom Arm - Black| Adjustable Suspension Desktop Mic Stand w
    8. B06XJ19VWG | InnoGear Microphone Pop Filter for Blue Yeti and Other Mics, Dual Laye
-   9. B00IWU2CBA | M Audio Oxygen 49 IV | 49 Key USB/MIDI Keyboard With 8 Trigger Pads & 
+   9. B00IWU2CBA | M Audio Oxygen 49 IV | 49 Key USB/MIDI Keyboard With 8 Trigger Pads &
    10. B08TBJPL56 | BILIONE Upgraded Desktop Microphone Stand, Adjustable Mic Stand Desk w
