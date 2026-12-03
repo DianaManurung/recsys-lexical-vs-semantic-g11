@@ -33,14 +33,15 @@
     "pop_window_months": [
       null,
       12,
-      6
+      6,
+      4
     ],
     "profile_half_life_days": [
       null,
       90
     ]
   },
-  "n_combinations": 30,
+  "n_combinations": 40,
   "notes": [
     "Normalized data (src/normalize_data.py): suffixed user IDs merged, same-title-and-store items merged, duplicate pairs merged (mean rating, latest timestamp). No rows dropped.",
     "TF-IDF settings now follow the W11 E3 best (ngram (1,2), min_df 5) instead of the CP3 baseline.",
