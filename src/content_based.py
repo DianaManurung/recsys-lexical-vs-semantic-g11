@@ -9,6 +9,20 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 DEFAULT_ITEMS_PATH = Path(__file__).resolve().parents[1] / "data" / "items.csv"
 
 
+def profile_weights(pos, half_life_days, ref_timestamp):
+    """Per-user recency weights aligned with ``pos`` row order (W12).
+
+    weight = 0.5 ** (age_days / half_life_days), age measured from
+    ``ref_timestamp`` (the latest train timestamp, in ms). Returns
+    ``{user_id: weights}`` in the same order as the user's rows in ``pos``,
+    or ``None`` when ``half_life_days`` is None (plain mean profile)."""
+    if half_life_days is None:
+        return None
+    age = (ref_timestamp - pos["timestamp"].astype("int64")) / 86_400_000
+    w = np.power(0.5, age.to_numpy() / half_life_days)
+    return {u: w[idx] for u, idx in pos.groupby("user_id").indices.items()}
+
+
 def load_item_text(path, cand_set, text_col="content_text_basic"):
     """Return ``{item_id: text}`` for warm candidates from ``items.csv``."""
     items = pd.read_csv(path, dtype={"item_id": str}, usecols=["item_id", text_col])
@@ -33,6 +47,7 @@ class TfidfContentRecommender:
         min_rating=4,
         max_features=None,
         ngram_range=(1, 1),
+        profile_half_life_days=None,
     ):
         # max_features and ngram_range default to the TfidfVectorizer
         # defaults, so the baseline run is unchanged.
@@ -43,6 +58,9 @@ class TfidfContentRecommender:
         self.min_rating = min_rating
         self.max_features = max_features
         self.ngram_range = tuple(ngram_range)
+        # W12: recency-weighted profile; None keeps the plain mean.
+        self.profile_half_life_days = profile_half_life_days
+        self.user_weights = None
         self.vectorizer = None
         self.item_index = {}
         self.item_matrix = None
@@ -77,12 +95,14 @@ class TfidfContentRecommender:
         self.item_index = {item: idx for idx, item in enumerate(items)}
 
         pos = train[train["rating"] >= self.min_rating]
-        pos = pos[pos["item_id"].isin(self.item_index)]
+        pos = pos[pos["item_id"].isin(self.item_index)].reset_index(drop=True)
         self.user_items = (
             pos.groupby("user_id")["item_id"]
             .apply(lambda s: np.fromiter((self.item_index[i] for i in s), dtype=np.int32))
             .to_dict()
         )
+        self.user_weights = profile_weights(
+            pos, self.profile_half_life_days, int(train["timestamp"].max()))
 
         positive_counts = train.loc[
             train["rating"] >= self.min_rating, "item_id"
@@ -109,6 +129,9 @@ class TfidfContentRecommender:
         idx = self.user_items.get(user_id)
         if idx is None or len(idx) == 0:
             return None
+        if self.user_weights is not None:
+            w = self.user_weights[user_id]
+            return np.asarray(self.item_matrix[idx].T @ w).ravel() / w.sum()
         return np.asarray(self.item_matrix[idx].mean(axis=0)).ravel()
 
     def recommend(self, user_id, seen, k=10):

@@ -18,8 +18,11 @@ DEFAULT_ITEM_IDS_PATH = (
 class SemanticEmbeddingRecommender:
     """Rank candidate items by cosine similarity to user profiles."""
 
-    def __init__(self, min_rating=4):
+    def __init__(self, min_rating=4, profile_half_life_days=None):
         self.min_rating = min_rating
+        # W12: recency-weighted profile; None keeps the plain mean.
+        self.profile_half_life_days = profile_half_life_days
+        self.user_weights = None
 
         self.item_ids = None
         self.item_matrix = None
@@ -84,21 +87,21 @@ class SemanticEmbeddingRecommender:
             for idx, item_id in enumerate(self.item_ids.tolist())
         }
 
-        # Require exactly the same candidate set as the embedding files.
+        # Every candidate needs an embedding. Extra embeddings are allowed
+        # (W12: the normalized data merges duplicate items, so its candidate
+        # set is a subset of the cached item IDs).
         embedding_ids = set(self.item_index)
 
-        if cand_set != embedding_ids:
-            missing = len(cand_set - embedding_ids)
-            extra = len(embedding_ids - cand_set)
-
+        missing = len(cand_set - embedding_ids)
+        if missing:
             raise ValueError(
                 "Candidate and embedding IDs do not match. "
-                f"Missing embeddings: {missing}; extra embeddings: {extra}"
+                f"Missing embeddings: {missing}"
             )
 
         # Store positive train items for each user.
         pos = train[train["rating"] >= self.min_rating]
-        pos = pos[pos["item_id"].isin(self.item_index)]
+        pos = pos[pos["item_id"].isin(self.item_index)].reset_index(drop=True)
 
         self.user_items = (
             pos.groupby("user_id")["item_id"]
@@ -110,6 +113,11 @@ class SemanticEmbeddingRecommender:
             )
             .to_dict()
         )
+
+        from src.content_based import profile_weights
+
+        self.user_weights = profile_weights(
+            pos, self.profile_half_life_days, int(train["timestamp"].max()))
 
         # Popularity fallback, following the TF-IDF baseline.
         positive_counts = train.loc[
@@ -150,7 +158,11 @@ class SemanticEmbeddingRecommender:
         if idx is None or len(idx) == 0:
             return None
 
-        profile = self.item_matrix[idx].mean(axis=0)
+        if self.user_weights is not None:
+            w = self.user_weights[user_id]
+            profile = (self.item_matrix[idx].T @ w) / w.sum()
+        else:
+            profile = self.item_matrix[idx].mean(axis=0)
 
         norm = np.linalg.norm(profile)
 

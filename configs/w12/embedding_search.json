@@ -1,0 +1,36 @@
+{
+  "model": "embedding_cbf",
+  "experiment": "E4",
+  "search": "grid",
+  "selection_metric": "NDCG@10 (validation)",
+  "seed": 42,
+  "data_dir": "data/normalized",
+  "fixed": {
+    "text_field": "content_text_basic",
+    "normalize": true,
+    "batch_size": 8,
+    "device": "cpu",
+    "max_seq_length": 256,
+    "min_rating": 4,
+    "k": 10
+  },
+  "grid": {
+    "model_name": [
+      "sentence-transformers/all-MiniLM-L6-v2",
+      "sentence-transformers/all-mpnet-base-v2"
+    ],
+    "profile_half_life_days": [
+      null,
+      60,
+      90,
+      180,
+      365
+    ]
+  },
+  "n_combinations": 10,
+  "notes": [
+    "Normalized data (src/normalize_data.py): suffixed user IDs merged, same-title-and-store items merged, duplicate pairs merged (mean rating, latest timestamp). No rows dropped.",
+    "Uses the existing E4 grid caches in outputs/embeddings/grid/.",
+    "profile_half_life_days: recency-weighted user profile, weight = 0.5 ** (age_days / half_life) from the last train timestamp; null = plain mean (W11)."
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "run_time": "2026-11-13T22:28:11",
+  "run_time": "2026-11-18T10:33:10",
   "seed": 42,
   "k": 10,
   "split": "validation",
@@ -46,30 +46,30 @@
   "run_info": {
     "Popularity": {
       "status": "ok",
-      "fit_seconds": 0.8,
-      "total_seconds": 1.1
+      "fit_seconds": 0.2,
+      "total_seconds": 0.4
     },
     "MF": {
       "status": "ok",
-      "fit_seconds": 187.9,
-      "total_seconds": 567.1
+      "fit_seconds": 95.5,
+      "total_seconds": 360.9
     },
     "TF-IDF": {
       "status": "ok",
-      "fit_seconds": 19.0,
-      "total_seconds": 70.6
+      "fit_seconds": 11.1,
+      "total_seconds": 55.7
     },
     "Embedding": {
       "status": "ok",
-      "fit_seconds": 10.0,
-      "total_seconds": 36.2
+      "fit_seconds": 3.7,
+      "total_seconds": 21.8
     }
   },
   "leakage_violations": 0,
   "environment": {
-    "python": "3.13.5",
-    "numpy": "2.4.3",
-    "pandas": "3.0.1",
-    "scikit-learn": "1.6.1"
+    "python": "3.11.4",
+    "numpy": "2.4.2",
+    "pandas": "3.0.0",
+    "scikit-learn": "1.9.1"
   }
 }
