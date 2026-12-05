@@ -1,0 +1,13 @@
+model,group,missed_relevant_pairs,affected_users
+MF,rendah,8545,4381
+MF,sedang,2449,1392
+MF,tinggi,4458,2148
+MiniLM,rendah,8549,4379
+MiniLM,sedang,2450,1390
+MiniLM,tinggi,4466,2147
+Popularity,rendah,8443,4361
+Popularity,sedang,2426,1382
+Popularity,tinggi,4411,2134
+TF-IDF,rendah,8546,4378
+TF-IDF,sedang,2444,1385
+TF-IDF,tinggi,4440,2145

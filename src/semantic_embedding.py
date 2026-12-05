@@ -50,10 +50,10 @@ def load_item_text(
     # does not exist in every pandas version (e.g. 1.5.x in the g11-cp3
     # environment); reading is unchanged without it.
     try:
+        # Check option availability without consuming the context manager.
+        pd.get_option("mode.max_threads")
         threads_ctx = pd.option_context("mode.max_threads", 1)
-        threads_ctx.__enter__()
-        threads_ctx.__exit__(None, None, None)
-    except (AttributeError, KeyError):  # pandas OptionError subclasses both
+    except (AttributeError, KeyError):
         threads_ctx = contextlib.nullcontext()
 
     with threads_ctx:

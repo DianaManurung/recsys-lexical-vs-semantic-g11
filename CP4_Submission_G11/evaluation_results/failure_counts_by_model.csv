@@ -1,0 +1,5 @@
+model,missed_relevant_pairs,affected_users
+Popularity,15280,7877
+TF-IDF,15430,7908
+MF,15452,7921
+MiniLM,15465,7916

@@ -1,0 +1,10 @@
+statistic,value,definition
+Training interactions,427957,All ratings; model fitting
+Training users,54483,Users observed in training
+Training items / warm candidates,22753,Shared candidate universe
+Validation interactions,41284,Used for W11 model selection; not loaded in FinalTest
+Full test interactions,42595,Official full final test split
+Warm test interactions,19760,Rows in interactions_test_warm.csv
+Warm test users in file,9541,Before official evaluable-user filtering
+Official evaluable users,7950,Official evaluable_users_test_warm.csv
+Relevant user-item pairs,15552,rating >= 4; official users; warm candidates; train-seen excluded

@@ -1,0 +1,113 @@
+{
+  "experiment": "Group 11 - Track E: lexical vs semantic item representations",
+  "run_id": "final_test_20261204T231048Z",
+  "protocol": "one-shot official warm-start FinalTest",
+  "seed": 42,
+  "top_k": 10,
+  "relevance_rule": "rating >= 4",
+  "data": {
+    "train": "data/interactions_train.csv",
+    "candidates": "data/final_test/candidate_items_warm.csv",
+    "evaluable_users": "data/final_test/evaluable_users_test_warm.csv",
+    "ground_truth": "data/final_test/interactions_test_warm.csv",
+    "seen_items": "all item IDs interacted with in training, regardless of rating",
+    "item_text": "data/items.csv::content_text_basic",
+    "validation_loaded_during_final_test": false,
+    "test_used_for_tuning": false
+  },
+  "models": {
+    "Popularity": {
+      "min_rating": 4,
+      "window_months": null,
+      "ranking": "count of positive training interactions per candidate item"
+    },
+    "MF": {
+      "n_factors": 32,
+      "n_epochs": 20,
+      "learning_rate": 0.01,
+      "regularization": 0.02,
+      "min_rating": 4,
+      "random_state": 42,
+      "item_bias_weight": 0.0,
+      "fit_ratings": "all explicit training ratings"
+    },
+    "TF-IDF": {
+      "text_field": "content_text_basic",
+      "stop_words": "english",
+      "min_df": 5,
+      "max_df": 0.8,
+      "sublinear_tf": true,
+      "max_features": null,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_rating": 4,
+      "profile": "mean TF-IDF representation of training items rated >=4",
+      "ranking": "cosine similarity; popularity fills non-positive-score slots"
+    },
+    "MiniLM": {
+      "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+      "text_field": "content_text_basic",
+      "max_seq_length": 256,
+      "batch_size": 8,
+      "device": "cpu",
+      "normalize_embeddings": true,
+      "embedding_dimension": 384,
+      "min_rating": 4,
+      "profile": "mean of positive training-item embeddings followed by L2 normalization",
+      "ranking": "cosine similarity; popularity fills non-positive-score slots"
+    }
+  },
+  "user_activity_groups": {
+    "measure": "number of all training interactions per user",
+    "low": "<=5",
+    "medium": "6-8",
+    "high": ">=9",
+    "counts": {
+      "rendah": 4399,
+      "sedang": 1399,
+      "tinggi": 2152
+    }
+  },
+  "environment": {
+    "python": "3.11.9",
+    "numpy": "1.24.3",
+    "pandas": "1.5.3",
+    "scipy": "1.10.1",
+    "scikit_learn": "1.3.0",
+    "torch": "2.15.0+cpu",
+    "sentence_transformers": "6.2.0",
+    "transformers": "5.26.0"
+  },
+  "embedding_cache": {
+    "n_items": 22753,
+    "shape": [
+      22753,
+      384
+    ],
+    "truncated_texts": 8276,
+    "truncated_tokens": 1772380,
+    "max_seq_length": 256
+  },
+  "evaluation": {
+    "evaluable_users": 7950,
+    "relevant_pairs": 15552,
+    "warm_candidate_items": 22753,
+    "metrics": [
+      "Recall@10",
+      "NDCG@10",
+      "HitRate@10"
+    ],
+    "aggregation": "macro-average across users",
+    "paired_bootstrap_resamples": 1000,
+    "bootstrap_seed": 42
+  },
+  "git_provenance": {
+    "commit": "dcb9b8232f6a8e2e7375a50e9458353e04e97871",
+    "dirty_worktree": true,
+    "note": "The final run manifest recorded a dirty worktree; the exact modified and untracked files are retained in the original manifest."
+  },
+  "run_status": "completed; do not rerun FinalTest",
+  "artifact_note": "The original prediction and per-user CSVs remain in the local run folder outputs/final_test/final_test_20261204T231048Z/. Copy those originals into the submission package; do not regenerate them."
+}
